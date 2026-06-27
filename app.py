@@ -274,6 +274,8 @@ def chat_response(client, context: str, history: list, user_msg: str) -> str:
     """Answer a follow-up question about the document."""
     system = f"""You are a data analyst assistant. The user has uploaded a document. Answer their questions based on the document context below. Be concise and specific. If you can't answer from the context, say so clearly.
 
+Only answer questions that relate to the uploaded document or its contents. If a question is unrelated to the document, decline briefly and redirect the user to ask something about the document.
+
 DOCUMENT CONTEXT:
 {context}"""
 
@@ -366,12 +368,12 @@ if uploaded:
             st.session_state["context"] = context
             st.session_state["chat_history"] = []
 
-    st.markdown(f"""
+    st.markdown("""
 <div class="analysis-card">
     <div class="label">◈ Initial analysis</div>
-    <div class="content">{st.session_state['analysis']}</div>
 </div>
 """, unsafe_allow_html=True)
+    st.markdown(st.session_state['analysis'])
 
     # ── Data preview (tabular only) ──────────────────────────────────────────
     if file_type == "tabular":
@@ -382,24 +384,26 @@ if uploaded:
     st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
     st.markdown('<p style="font-family: IBM Plex Mono, monospace; font-size: 0.7rem; color: #6ee7b7; letter-spacing: 0.08em; text-transform: uppercase;">Ask a follow-up question</p>', unsafe_allow_html=True)
 
-    # Show history
+    # Show history — render assistant markdown properly
     for turn in st.session_state.get("chat_history", []):
         st.markdown(f"""
 <div class="chat-msg user">
     <div class="chat-label">You</div>
     {turn['user']}
 </div>
-<div class="chat-msg assistant">
-    <div class="chat-label">Analysis</div>
-    {turn['assistant']}
-</div>
 """, unsafe_allow_html=True)
+        st.markdown(f'<div class="chat-label" style="margin-top:0.8rem;">Analysis</div>', unsafe_allow_html=True)
+        st.markdown(turn['assistant'])
+
+    # Input with clear-on-submit pattern
+    if "input_key" not in st.session_state:
+        st.session_state["input_key"] = 0
 
     user_input = st.text_input(
         "Question",
         placeholder="e.g. Which column has the most missing values? / Summarise section 2.",
         label_visibility="collapsed",
-        key="chat_input",
+        key=f"chat_input_{st.session_state['input_key']}",
     )
 
     if st.button("Ask") and user_input.strip():
@@ -411,6 +415,7 @@ if uploaded:
                 user_input,
             )
             st.session_state["chat_history"].append({"user": user_input, "assistant": answer})
+            st.session_state["input_key"] += 1
             st.rerun()
 
 else:
