@@ -1,6 +1,6 @@
 # doc-analyst
 
-Upload a CSV, Excel, or PDF → instant AI analysis + chat interface.
+Upload a CSV, Excel, or PDF and get an instant AI-generated analysis, plus a chat interface to ask follow-up questions about the file — no manual digging through rows or pages.
 
 ## Deploy op Streamlit Cloud
 
@@ -11,6 +11,7 @@ Upload a CSV, Excel, or PDF → instant AI analysis + chat interface.
 
 ```toml
 ANTHROPIC_API_KEY = "sk-ant-..."
+APP_PASSWORD = "kies-hier-een-wachtwoord"
 ```
 
 5. Deploy — klaar.
@@ -22,10 +23,15 @@ pip install -r requirements.txt
 
 # Maak .streamlit/secrets.toml aan:
 mkdir -p .streamlit
-echo 'ANTHROPIC_API_KEY = "sk-ant-..."' > .streamlit/secrets.toml
+cat > .streamlit/secrets.toml << 'TOML'
+ANTHROPIC_API_KEY = "sk-ant-..."
+APP_PASSWORD = "kies-hier-een-wachtwoord"
+TOML
 
 streamlit run app.py
 ```
+
+> `.streamlit/secrets.toml` bevat je echte API key — zorg dat die in `.gitignore` staat voordat je commit.
 
 ## Stack
 

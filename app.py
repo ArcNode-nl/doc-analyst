@@ -14,6 +14,33 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+# ── Simple password gate ─────────────────────────────────────────────────────
+
+def check_password() -> bool:
+    """Blocks the app until the correct password is entered.
+    Password is read from st.secrets['APP_PASSWORD'] — never hardcoded."""
+
+    def password_entered():
+        if st.session_state.get("password_input") == st.secrets.get("APP_PASSWORD", ""):
+            st.session_state["password_correct"] = True
+            del st.session_state["password_input"]
+        else:
+            st.session_state["password_correct"] = False
+
+    if st.session_state.get("password_correct", False):
+        return True
+
+    st.text_input(
+        "Password", type="password", on_change=password_entered, key="password_input"
+    )
+    if "password_correct" in st.session_state and not st.session_state["password_correct"]:
+        st.error("Onjuist wachtwoord.")
+    return False
+
+
+if not check_password():
+    st.stop()
+
 # ── Styles ───────────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
